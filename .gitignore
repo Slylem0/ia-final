@@ -1,0 +1,12 @@
+# Datos (la entrega prohíbe subir los CSV)
+data/*
+!data/.gitkeep
+*.csv
+*.pkl
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
