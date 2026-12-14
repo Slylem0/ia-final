@@ -1,0 +1,134 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor,caption,hyperref}
+\captionsetup{font=small,labelfont=bf}
+\hypersetup{colorlinks=true,allcolors=black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\linespread{1.06}
+\raggedbottom
+\definecolor{fondo}{RGB}{234,243,244}
+\newcommand{\recom}[1]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}\noindent
+\colorbox{fondo}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{Recomendación.} #1}}\par\endgroup}
+\newcommand{\grafica}[3]{\begin{center}\includegraphics[width=#2\linewidth]{figuras/#1.png}
+\captionof{figure}{#3}\end{center}}
+\renewcommand{\arraystretch}{1.35}
+\begin{document}
+\begin{center}
+\includegraphics[height=2.4cm]{logo-univalle.png}\par\vspace{0.2cm}
+{\LARGE ¿Qué hay en la olla?}\par
+{\Large Informe para el equipo de producto de Olla Inteligente}\par\vspace{0.2cm}
+{\large Pablo Nicolás Marín González\,(2459440) \quad·\quad Kevin Steven Rico González\,(2411024)}\par
+Inteligencia Artificial \quad·\quad Universidad del Valle \quad·\quad 2026-2
+\end{center}
+\begin{abstract}
+Analizamos 229.265 recetas de Food.com para decidir qué ofrecer al publicar una receta, explorar el catálogo y completar la despensa. El clasificador identifica el 78\,\% de los postres, rendimiento suficiente para proponer la etiqueta y pedir confirmación. Encontramos seis familias útiles para organizar el catálogo, aunque sus límites se superponen. Para sugerir un ingrediente conviene buscar combinaciones que se repiten mucho más de lo habitual. Por ejemplo, el 56\,\% de las recetas con aceite de sésamo lleva salsa de soya, 14,6 veces su frecuencia general.
+\end{abstract}
+
+\section{Los datos}
+Cada receta aporta una lista de ingredientes, información nutricional, tiempo de preparación y número de pasos. Las etiquetas que ya tenía en Food.com nos permiten comprobar cuánto coincide una sugerencia con la descripción original.
+
+\subsection*{Qué dejamos fuera}
+Retiramos 2.372 recetas. Los motivos más frecuentes fueron una duración de cero minutos (1.094 casos) y más de 5.000 kcal (1.009 casos después de los filtros anteriores). Un tiempo de cero haría aparecer esas recetas entre las más rápidas. Los valores nutricionales extremos podrían agrupar platos por errores de registro.
+
+Aceptamos duraciones de un minuto a una semana para incluir preparaciones de varios días. Exigimos al menos un paso y un ingrediente, datos nutricionales completos y valores sin negativos. Para cada nutriente admitimos hasta el 5.000\,\% del valor diario. Conservamos un registro por identificador y contamos cada ingrediente una sola vez por receta.
+
+\subsection*{Qué tan frecuente es un postre}
+Solo 42.228 recetas llevan la etiqueta de postre (18,42\,\%). Por eso, para evaluar el clasificador nos interesan dos preguntas distintas. ¿Cuántos postres logra encontrar? Cuando propone la etiqueta, ¿con qué frecuencia acierta?
+
+\newpage
+\section{Clasificador automático}
+\subsection*{¿Podemos reconocer un postre sin leer el título?}
+Sí. Con la nutrición, la complejidad de preparación y la presencia de los 200 ingredientes más frecuentes, el árbol de decisión encontró 6.623 de los 8.446 postres de prueba. El azúcar fue la señal que más influyó en sus decisiones.
+
+Reservamos el 20\,\% de las recetas para comprobar el resultado con ejemplos que el árbol nunca había visto. De todas las recetas que marcó como postre, el 76,5\,\% llevaba esa etiqueta en Food.com.
+\grafica{postres}{0.55}{Cada fila indica la etiqueta original y cada columna la predicción. En la fila inferior se leen los 1.823 postres que pasaron inadvertidos y los 6.623 que el árbol reconoció.}
+
+\subsection*{Qué vería quien publica una receta}
+El árbol sugirió «Postre» para 2.035 recetas que carecían de esa etiqueta. Si la app la publicara directamente, esos platos entrarían al filtro de postres. A la vez, quien suba una receta debe poder añadir la etiqueta aunque el árbol la omita.
+
+\subsection*{¿Y si sugerimos la cocina de origen?}
+Solo con los ingredientes, el árbol reconoció el 84\,\% de las recetas asiáticas, el 77\,\% de las italianas y el 75\,\% de las mexicanas. La cifra bajó al 47\,\% para las griegas y al 11\,\% para las indias. El árbol asignó la categoría asiática al 73\,\% de las indias, así que conviene dejar la elección de cocina en manos del autor.
+
+\recom{Usar el árbol de profundidad máxima 16 para mostrar «¿Es un postre?» al guardar la receta. Publicar la etiqueta solo si el autor la confirma. Registrar los rechazos y las veces que alguien añade «Postre» por su cuenta para vigilar ambos tipos de error.}
+
+\newpage
+\section{Perfiles de recetas}
+\subsection*{¿Qué familias ayudan a explorar el catálogo?}
+Proponemos seis colecciones. Agrupamos recetas parecidas en nutrición, tiempo y complejidad con K-means. Con dos grupos apenas se distinguían platos ligeros de contundentes. Con cuatro aún se mezclaban dulces y platos salados ligeros.
+
+\begin{tabularx}{\linewidth}{@{}cl r X@{}}
+\toprule
+Grupo & Nombre en la app & Catálogo & Rasgos y ejemplos típicos \\
+\midrule
+0 & Guarniciones al Vuelo & 12,4\,\% & 23 minutos, 117 kcal. Verduras y bocados.\\
+1 & Ligero y Proteico & 18,5\,\% & 226 kcal. Sopas de lentejas y tortellini.\\
+2 & Banquete Contundente & 16,9\,\% & 69 minutos y 12 ingredientes. Lasañas.\\
+3 & Dulces Caprichos & 18,2\,\% & 69\,\% de las calorías del azúcar. Brownies.\\
+4 & Dulzor Fresco & 10,5\,\% & 87 kcal y poca grasa. Frutas y parfaits.\\
+5 & Plato Fuerte de Casa & 23,4\,\% & 411 kcal. Albóndigas y arroz frito.\\
+\bottomrule
+\end{tabularx}
+
+\grafica{perfiles}{0.81}{El número de cada grupo corresponde a la tabla. Las barras azules muestran el porcentaje con etiqueta de postre y las naranjas, con etiqueta de saludable. Ninguna etiqueta intervino en la agrupación.}
+
+\subsection*{Cómo interpretar las colecciones}
+El 61,58\,\% de Dulces Caprichos lleva la etiqueta de postre, frente al 21,56\,\% de Dulzor Fresco. Las dos colecciones ofrecen experiencias distintas a quien busca algo dulce. En cambio, sus calificaciones medias son idénticas (4,60). En el conjunto de familias apenas varían entre 4,53 y 4,61.
+
+\recom{Mostrar las seis colecciones en «Explorar» y mantener la búsqueda abierta a todo el catálogo. Repetir la agrupación desde 20 puntos de partida distintos para reducir los cambios de colección. Revisar las tarjetas destacadas antes de publicarlas. Algunos pasteles de queso pequeños terminan en Guarniciones al Vuelo por su bajo aporte calórico.}
+
+\newpage
+\section{Recomendador «¿Te falta algo?»}
+\subsection*{¿Qué ingrediente sugerir según la despensa?}
+Si hay polvo de hornear y suero de leche, sugerir bicarbonato. Aparece en el 78,7\,\% de las recetas con esa pareja, 13,1 veces su frecuencia habitual. Este segundo dato ayuda a distinguir una combinación característica de un ingrediente que aparece en casi todo.
+
+\begin{tabularx}{\linewidth}{@{}Xlrr@{}}
+\toprule
+Ya tiene & Sugerir & Frecuencia en esas recetas & Frente a lo habitual\\
+\midrule
+Cilantro molido & Comino molido & 59,4\,\% & 22,1 veces\\
+Albahaca seca & Orégano seco & 40,0\,\% & 18,9 veces\\
+Aceite de sésamo & Salsa de soya & 56,0\,\% & 14,6 veces\\
+\bottomrule
+\end{tabularx}
+
+\grafica{reglas}{0.65}{Cada casilla cuenta las reglas disponibles. Las filas exigen que la combinación completa aparezca en cierta proporción del catálogo. Las columnas indican el mínimo de recetas que incluyen la sugerencia entre las que ya llevan los ingredientes de partida.}
+
+Al exigir que la combinación aparezca en el 1\,\% del catálogo en lugar del 0,5\,\%, manteniendo el mínimo del 25\,\%, pasamos de 2.835 a 796 reglas. Perderíamos la pareja de aceite de sésamo y salsa de soya, presente en el 0,7\,\% de las recetas.
+
+\subsection*{¿Cambia la sugerencia entre cocina italiana y mexicana?}
+Con un mínimo del 1\,\% dentro de cada cocina, quedaron 312 reglas exclusivas de la italiana, 335 de la mexicana y 23 compartidas tras los filtros. Con cebolla y apio, las reglas italianas sugieren zanahoria. Con chile en polvo y ajo en polvo, las mexicanas sugieren cebolla en polvo. Si el usuario elige cocina, aplicar primero sus reglas y completar con las generales.
+
+\recom{Para el catálogo general, usar los mínimos del 0,5\,\% y el 25\,\% de la esquina superior izquierda. Exigir además que la frecuencia habitual se multiplique al menos por 1,5. Quedan 1.374 reglas. Ordenar por ese aumento y mostrar hasta cinco ingredientes ausentes. Agrupar variantes para evitar que comino y comino molido ocupen dos lugares.}
+
+\newpage
+\section{Recomendaciones finales}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Funcionalidad & Qué hacer & Por qué \\
+\midrule
+Clasificador & Pedir confirmación de «Postre» al publicar y permitir añadir la etiqueta manualmente. & El árbol encuentra el 78\,\% de los postres. El autor puede corregir tanto sugerencias erróneas como omisiones. \\[6pt]
+Perfiles & Abrir «Explorar» con seis colecciones y ejemplos de platos en cada portada. & Los ejemplos aclaran qué abarca cada nombre cuando varias familias tienen perfiles parecidos. \\[6pt]
+¿Te falta algo? & Proponer hasta cinco ingredientes y adaptar la lista cuando el usuario elija cocina. & Solo 23 reglas coinciden entre las dos cocinas estudiadas. El contexto cambia el orden de las sugerencias. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Qué medir en la primera prueba con usuarios}
+\textbf{Al publicar.} Comparar las sugerencias aceptadas con las rechazadas y revisar una muestra de recetas sin sugerencia. Si solo miramos las confirmaciones, los postres que el árbol deja pasar quedan fuera de la medición.
+
+\textbf{Al explorar.} Comparar cuántas visitas a cada colección terminan en una receta guardada. Si una colección recibe muchas visitas y pocos guardados, revisar si el nombre y los ejemplos de portada coinciden con lo que aparece al abrirla.
+
+\textbf{Al completar la despensa.} Comparar la lista general con la adaptada por cocina entre usuarios que eligieron italiana o mexicana. Medir cuántas sugerencias añaden a la lista de compras y cuántas descartan por tener ya un ingrediente equivalente.
+
+\section{Limitaciones}
+Las etiquetas reflejan cómo los autores de Food.com describen sus recetas. Una etiqueta ausente puede ser un olvido. Además, la prueba de cocina solo incluyó recetas con una de las cinco etiquetas estudiadas, por lo que dice poco sobre platos de fusión.
+
+Los límites de limpieza pueden excluir preparaciones legítimas de muchas calorías. Las colecciones describen semejanzas entre recetas y la etiqueta «saludable» procede del catálogo. Conviene evitar promesas nutricionales en los nombres y las descripciones.
+
+Que dos ingredientes aparezcan juntos indica una costumbre culinaria. Falta comprobar si quien recibe la sugerencia quiere comprar el ingrediente o ya lo tiene registrado con otro nombre.
+
+\section{Uso de herramientas de IA}
+% PENDIENTE: el equipo completa qué herramientas usó y para qué
+{[Por completar por el equipo]}
+\end{document}
