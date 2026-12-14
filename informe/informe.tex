@@ -32,7 +32,7 @@ Cada receta aporta una lista de ingredientes, información nutricional, tiempo d
 \subsection*{Qué dejamos fuera}
 Retiramos 2.372 recetas. Los motivos más frecuentes fueron una duración de cero minutos (1.094 casos) y más de 5.000 kcal (1.009 casos después de los filtros anteriores). Un tiempo de cero haría aparecer esas recetas entre las más rápidas. Los valores nutricionales extremos podrían agrupar platos por errores de registro.
 
-Aceptamos duraciones de un minuto a una semana para incluir preparaciones de varios días. Exigimos al menos un paso y un ingrediente, datos nutricionales completos y valores sin negativos. Para cada nutriente admitimos hasta el 5.000\,\% del valor diario. Conservamos un registro por identificador y contamos cada ingrediente una sola vez por receta.
+Aceptamos duraciones de un minuto a una semana para incluir preparaciones de varios días. Exigimos al menos un paso y un ingrediente, datos nutricionales completos y valores sin negativos. Para cada nutriente admitimos hasta el 5.000\,\% del valor diario. Conservamos un registro por identificador y contamos cada ingrediente una sola vez por receta. No usamos muestras: todos los análisis trabajan con las 229.265 recetas que quedan.
 
 \subsection*{Qué tan frecuente es un postre}
 Solo 42.228 recetas llevan la etiqueta de postre (18,42\,\%). Por eso, para evaluar el clasificador nos interesan dos preguntas distintas. ¿Cuántos postres logra encontrar? Cuando propone la etiqueta, ¿con qué frecuencia acierta?
@@ -129,6 +129,10 @@ Los límites de limpieza pueden excluir preparaciones legítimas de muchas calor
 Que dos ingredientes aparezcan juntos indica una costumbre culinaria. Falta comprobar si quien recibe la sugerencia quiere comprar el ingrediente o ya lo tiene registrado con otro nombre.
 
 \section{Uso de herramientas de IA}
-% PENDIENTE: el equipo completa qué herramientas usó y para qué
-{[Por completar por el equipo]}
+\textbf{Kevin Rico (árbol de decisión, clasificador de cocina y K-means).} Usé Claude Code (Anthropic) como asistente de programación. Generó el código y la primera redacción de los cuadernos \texttt{01\_arboles}, \texttt{01b\_cocinas} y \texttt{02\_kmeans} a partir de los requisitos del enunciado. También revisó que se usaran solo las librerías permitidas y que ninguna etiqueta distinta de la de postre entrara como atributo, y ayudó a preparar la sustentación. Las decisiones de diseño (qué atributos usar, cómo elegir N y k, qué métricas reportar) se revisaron contra los resultados. Cada cifra del informe sale de ejecutar los cuadernos de principio a fin.
+
+% PENDIENTE (Slylem0): completar qué herramientas de IA se usaron en la Parte 0, la Parte 3, el cuaderno final y el informe, y para qué.
+\textbf{Pablo Marín (preparación de datos, reglas de asociación, cuaderno final e informe).} [Por completar.]
+
+Ambos revisamos el código completo y podemos explicar cualquier parte.
 \end{document}
